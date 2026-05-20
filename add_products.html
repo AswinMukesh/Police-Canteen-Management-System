@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product - Police Canteen</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .navbar {
+            background: #1a237e;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 2rem;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 2rem auto;
+            background: white;
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #1a237e;
+            margin-bottom: 2rem;
+            text-align: center;
+            font-size: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1a237e;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #1a237e;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #283593;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26,35,126,0.3);
+        }
+        
+        .btn-secondary {
+            background: #757575;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #616161;
+            transform: translateY(-2px);
+        }
+        
+        .logout {
+            background: #c62828;
+        }
+        
+        .preview {
+            background: #f5f5f5;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+        
+        .preview h3 {
+            color: #1a237e;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h2>Police Canteen Management</h2>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/products">Products</a>
+            <a href="/stock">Stock</a>
+            <a href="/billing">Billing</a>
+            <a href="/reports">Reports</a>
+            <a href="/logout" class="logout">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h1>Add New Product</h1>
+        
+        <form action="/add_product" method="POST" onsubmit="return validateForm()">
+            <div class="form-group">
+                <label for="product_code">Product Code *</label>
+                <input type="text" id="product_code" name="product_code" required 
+                       placeholder="e.g., P001" pattern="[A-Za-z0-9-]+">
+            </div>
+            
+            <div class="form-group">
+                <label for="product_name">Product Name *</label>
+                <input type="text" id="product_name" name="product_name" required 
+                       placeholder="Enter product name">
+            </div>
+            
+            <div class="form-group">
+                <label for="category">Category *</label>
+                <select id="category" name="category" required>
+                    <option value="">Select Category</option>
+                    <option value="Groceries">Groceries</option>
+                    <option value="Beverages">Beverages</option>
+                    <option value="Snacks">Snacks</option>
+                    <option value="Dairy">Dairy Products</option>
+                    <option value="Personal Care">Personal Care</option>
+                    <option value="Stationery">Stationery</option>
+                    <option value="Others">Others</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="unit_price">Unit Price (₹) *</label>
+                <input type="number" id="unit_price" name="unit_price" required 
+                       min="0" step="0.01" placeholder="0.00">
+            </div>
+            
+            <div class="form-group">
+                <label for="gst_rate">GST Rate (%) *</label>
+                <input type="number" id="gst_rate" name="gst_rate" required 
+                       min="0" max="28" step="0.1" value="5">
+            </div>
+            
+            <div class="preview" id="preview" style="display: none;">
+                <h3>Price Preview</h3>
+                <p>Base Price: ₹<span id="base_price">0.00</span></p>
+                <p>GST Amount: ₹<span id="gst_amount">0.00</span></p>
+                <p><strong>Final Price: ₹<span id="final_price">0.00</span></strong></p>
+            </div>
+            
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary">Add Product</button>
+                <a href="/products" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+    
+    <script>
+        const priceInput = document.getElementById('unit_price');
+        const gstInput = document.getElementById('gst_rate');
+        const preview = document.getElementById('preview');
+        const basePriceSpan = document.getElementById('base_price');
+        const gstAmountSpan = document.getElementById('gst_amount');
+        const finalPriceSpan = document.getElementById('final_price');
+        
+        function updatePreview() {
+            const price = parseFloat(priceInput.value) || 0;
+            const gst = parseFloat(gstInput.value) || 0;
+            
+            if (price > 0) {
+                preview.style.display = 'block';
+                const gstAmount = (price * gst) / 100;
+                const finalPrice = price + gstAmount;
+                
+                basePriceSpan.textContent = price.toFixed(2);
+                gstAmountSpan.textContent = gstAmount.toFixed(2);
+                finalPriceSpan.textContent = finalPrice.toFixed(2);
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+        
+        priceInput.addEventListener('input', updatePreview);
+        gstInput.addEventListener('input', updatePreview);
+        
+        function validateForm() {
+            const code = document.getElementById('product_code').value;
+            const name = document.getElementById('product_name').value;
+            const price = parseFloat(document.getElementById('unit_price').value);
+            
+            if (code.length < 2) {
+                alert('Product code must be at least 2 characters long');
+                return false;
+            }
+            
+            if (name.length < 2) {
+                alert('Product name must be at least 2 characters long');
+                return false;
+            }
+            
+            if (price <= 0) {
+                alert('Price must be greater than 0');
+                return false;
+            }
+            
+            return true;
+        }
+    </script>
+</body>
+</html>

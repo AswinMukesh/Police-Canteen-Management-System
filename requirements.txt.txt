@@ -1,0 +1,18 @@
+Apartment monthly expenses management system.
+
+40 flats , each floor has 8 houses, number series starts from 001 ... 008, 101 ... 108 , etc
+
+default maintenance for each flat is 2200rs
+
+water bill calculated based on kilo liter . there will be a one time share amount will be vary from month to month.
+that will be assigned based on common water usage. 
+
+expenses list include security salary , garbage collection from BBMP, common usage electricity 
+and other miscellaneous items. so this detailed expense line items will be vary for every month
+but here I have given the standard expense type for every month. 
+
+based on the above details, I want you to develop a project which has proper front and back end
+combination.
+
+the developed executable file should run in any of the system without installing much 
+supporting files.

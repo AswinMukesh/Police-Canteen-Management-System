@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bills - Police Canteen</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+        }
+        
+        .navbar {
+            background: #1a237e;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 2rem;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            background: #283593;
+        }
+        
+        .container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: #1a237e;
+            margin-bottom: 2rem;
+        }
+        
+        .search-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .search-box {
+            flex: 1;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        table {
+            width: 100%;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        thead {
+            background: #1a237e;
+            color: white;
+        }
+        
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .btn-view {
+            background: #2196f3;
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 3px;
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+        
+        .btn-view:hover {
+            background: #1976d2;
+        }
+        
+        .logout {
+            background: #c62828;
+        }
+        
+        .badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .badge-cash {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .badge-card {
+            background: #2196f3;
+            color: white;
+        }
+        
+        .badge-upi {
+            background: #ff9800;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h2>Police Canteen Management</h2>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/products">Products</a>
+            <a href="/stock">Stock</a>
+            <a href="/billing">Billing</a>
+            <a href="/bills" class="active">Bills</a>
+            <a href="/reports">Reports</a>
+            <a href="/logout" class="logout">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h1>Bill History</h1>
+        
+        <div class="search-section">
+            <input type="text" class="search-box" placeholder="Search by bill number or customer name..." 
+                   onkeyup="filterBills(this.value)">
+        </div>
+        
+        <table id="billsTable">
+            <thead>
+                <tr>
+                    <th>Bill No</th>
+                    <th>Customer Name</th>
+                    <th>Date & Time</th>
+                    <th>Subtotal</th>
+                    <th>GST</th>
+                    <th>Grand Total</th>
+                    <th>Payment Method</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bill in bills %}
+                <tr>
+                    <td><strong>#{{ bill[0] }}</strong></td>
+                    <td>{{ bill[1] }}</td>
+                    <td>{{ bill[3] }}</td>
+                    <td>₹{{ "%.2f"|format(bill[4]) }}</td>
+                    <td>₹{{ "%.2f"|format(bill[5]) }}</td>
+                    <td><strong>₹{{ "%.2f"|format(bill[6]) }}</strong></td>
+                    <td>
+                        {% if bill[7] == 'cash' %}
+                            <span class="badge badge-cash">Cash</span>
+                        {% elif bill[7] == 'card' %}
+                            <span class="badge badge-card">Card</span>
+                        {% else %}
+                            <span class="badge badge-upi">UPI</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="/view_bill/{{ bill[0] }}" class="btn-view">View Bill</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <script>
+        function filterBills(searchText) {
+            const table = document.getElementById('billsTable');
+            const rows = table.getElementsByTagName('tr');
+            searchText = searchText.toLowerCase();
+            
+            for (let i = 1; i < rows.length; i++) {
+                const billNo = rows[i].cells[0].textContent.toLowerCase();
+                const customerName = rows[i].cells[1].textContent.toLowerCase();
+                
+                if (billNo.includes(searchText) || customerName.includes(searchText)) {
+                    rows[i].style.display = '';
+                } else {
+                    rows[i].style.display = 'none';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

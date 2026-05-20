@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing - Police Canteen</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+        }
+        
+        .navbar {
+            background: #1a237e;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 2rem;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            background: #283593;
+        }
+        
+        .container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        
+        .billing-section, .cart-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        h2 {
+            color: #1a237e;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #1a237e;
+            padding-bottom: 0.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1a237e;
+        }
+        
+        .product-selection {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .product-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            align-items: end;
+        }
+        
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-add {
+            background: #4caf50;
+            color: white;
+            width: 100%;
+        }
+        
+        .btn-add:hover {
+            background: #45a049;
+        }
+        
+        .btn-remove {
+            background: #f44336;
+            color: white;
+            padding: 0.8rem;
+        }
+        
+        .btn-remove:hover {
+            background: #da190b;
+        }
+        
+        .btn-generate {
+            background: #1a237e;
+            color: white;
+            width: 100%;
+            margin-top: 1rem;
+        }
+        
+        .btn-generate:hover {
+            background: #283593;
+        }
+        
+        .cart-items {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 1.5rem;
+        }
+        
+        .cart-item {
+            display: grid;
+            grid-template-columns: 3fr 1fr 1fr 1fr auto;
+            gap: 0.5rem;
+            padding: 0.8rem;
+            background: #f8f9fa;
+            margin-bottom: 0.5rem;
+            border-radius: 5px;
+            align-items: center;
+        }
+        
+        .cart-item-header {
+            font-weight: bold;
+            background: #1a237e;
+            color: white;
+            padding: 0.8rem;
+            border-radius: 5px;
+        }
+        
+        .summary {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+        }
+        
+        .summary-row.total {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #1a237e;
+            border-top: 2px solid #ddd;
+            padding-top: 0.8rem;
+            margin-top: 0.8rem;
+        }
+        
+        .logout {
+            background: #c62828;
+        }
+        
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h2>Police Canteen Management</h2>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/products">Products</a>
+            <a href="/stock">Stock</a>
+            <a href="/billing" class="active">Billing</a>
+            <a href="/bills">Bills</a>
+            <a href="/reports">Reports</a>
+            <a href="/logout" class="logout">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="billing-section">
+            <h2>New Bill</h2>
+            <form id="billingForm" action="/generate_bill" method="POST">
+                <div class="form-group">
+                    <label>Customer Name *</label>
+                    <input type="text" name="customer_name" required placeholder="Enter customer name">
+                </div>
+                
+                <div class="form-group">
+                    <label>Customer Phone</label>
+                    <input type="text" name="customer_phone" placeholder="Enter phone number">
+                </div>
+                
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select name="payment_method">
+                        <option value="cash">Cash</option>
+                        <option value="card">Card</option>
+                        <option value="upi">UPI</option>
+                    </select>
+                </div>
+                
+                <div class="product-selection">
+                    <h3 style="margin-bottom: 1rem; color: #1a237e;">Add Products</h3>
+                    <div id="productRows">
+                        <div class="product-row">
+                            <div>
+                                <label>Product</label>
+                                <select name="product_id[]" class="product-select" required>
+                                    <option value="">Select Product</option>
+                                    {% for product in products %}
+                                        {% if product[7] and product[7] > 0 %}
+                                            <option value="{{ product[0] }}" 
+                                                    data-price="{{ product[4] }}"
+                                                    data-stock="{{ product[7] }}">
+                                                {{ product[2] }} - ₹{{ product[4] }} (Stock: {{ product[7] }})
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div>
+                                <label>Quantity</label>
+                                <input type="number" name="quantity[]" class="quantity-input" 
+                                       min="1" value="1" required>
+                            </div>
+                            <div>
+                                <button type="button" class="btn btn-remove" onclick="removeRow(this)" style="display: none;">×</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="button" class="btn btn-add" onclick="addProductRow()">+ Add Another Product</button>
+                </div>
+                
+                <button type="submit" class="btn btn-generate">Generate Bill</button>
+            </form>
+        </div>
+        
+        <div class="cart-section">
+            <h2>Cart Summary</h2>
+            <div class="cart-items" id="cartItems">
+                <!-- Cart items will be displayed here dynamically -->
+            </div>
+            
+            <div class="summary">
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">₹0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>GST Total:</span>
+                    <span id="gstTotal">₹0.00</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Grand Total:</span>
+                    <span id="grandTotal">₹0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let products = {{ products|tojson }};
+        
+        function addProductRow() {
+            const container = document.getElementById('productRows');
+            const newRow = document.createElement('div');
+            newRow.className = 'product-row';
+            newRow.innerHTML = `
+                <div>
+                    <label>Product</label>
+                    <select name="product_id[]" class="product-select" required onchange="updateCart()">
+                        <option value="">Select Product</option>
+                        ${generateProductOptions()}
+                    </select>
+                </div>
+                <div>
+                    <label>Quantity</label>
+                    <input type="number" name="quantity[]" class="quantity-input" 
+                           min="1" value="1" required onchange="updateCart()">
+                </div>
+                <div>
+                    <button type="button" class="btn btn-remove" onclick="removeRow(this)">×</button>
+                </div>
+            `;
+            container.appendChild(newRow);
+            
+            // Show remove buttons on all rows except first
+            document.querySelectorAll('.btn-remove').forEach(btn => {
+                btn.style.display = 'block';
+            });
+        }
+        
+        function removeRow(btn) {
+            const row = btn.closest('.product-row');
+            row.remove();
+            updateCart();
+            
+            // Hide remove button if only one row remains
+            const rows = document.querySelectorAll('.product-row');
+            if (rows.length === 1) {
+                document.querySelector('.btn-remove').style.display = 'none';
+            }
+        }
+        
+        function generateProductOptions() {
+            let options = '';
+            products.forEach(product => {
+                if (product[7] && product[7] > 0) {
+                    options += `<option value="${product[0]}" 
+                                    data-price="${product[4]}"
+                                    data-stock="${product[7]}">
+                                    ${product[2]} - ₹${product[4]} (Stock: ${product[7]})
+                                </option>`;
+                }
+            });
+            return options;
+        }
+        
+        function updateCart() {
+            const cartItems = document.getElementById('cartItems');
+            const selects = document.querySelectorAll('.product-select');
+            const quantities = document.querySelectorAll('.quantity-input');
+            
+            let cartHTML = '<div class="cart-item-header"><span>Product</span><span>Qty</span><span>Price</span><span>GST</span><span>Total</span></div>';
+            let subtotal = 0;
+            let gstTotal = 0;
+            
+            for (let i = 0; i < selects.length; i++) {
+                const select = selects[i];
+                const quantity = parseInt(quantities[i].value) || 0;
+                
+                if (select.value && quantity > 0) {
+                    const option = select.options[select.selectedIndex];
+                    const price = parseFloat(option.dataset.price);
+                    const productName = option.text.split(' - ')[0];
+                    const gst = 5; // Default GST, you can modify this
+                    
+                    const itemTotal = price * quantity;
+                    const gstAmount = (itemTotal * gst) / 100;
+                    const totalWithGST = itemTotal + gstAmount;
+                    
+                    subtotal += itemTotal;
+                    gstTotal += gstAmount;
+                    
+                    cartHTML += `
+                        <div class="cart-item">
+                            <span>${productName}</span>
+                            <span>${quantity}</span>
+                            <span>₹${price.toFixed(2)}</span>
+                            <span>₹${gstAmount.toFixed(2)}</span>
+                            <span>₹${totalWithGST.toFixed(2)}</span>
+                        </div>
+                    `;
+                }
+            }
+            
+            cartItems.innerHTML = cartHTML;
+            
+            const grandTotal = subtotal + gstTotal;
+            
+            document.getElementById('subtotal').textContent = `₹${subtotal.toFixed(2)}`;
+            document.getElementById('gstTotal').textContent = `₹${gstTotal.toFixed(2)}`;
+            document.getElementById('grandTotal').textContent = `₹${grandTotal.toFixed(2)}`;
+        }
+        
+        // Initialize cart update on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.product-select, .quantity-input').forEach(element => {
+                element.addEventListener('change', updateCart);
+            });
+        });
+    </script>
+</body>
+</html>

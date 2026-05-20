@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Bill - Police Canteen</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+        }
+        
+        .navbar {
+            background: #1a237e;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 2rem;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+        }
+        
+        .container {
+            padding: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .bill-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .bill-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px dashed #1a237e;
+        }
+        
+        .bill-header h1 {
+            color: #1a237e;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .bill-header h3 {
+            color: #333;
+            font-weight: normal;
+        }
+        
+        .bill-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+        
+        .info-group {
+            margin-bottom: 0.5rem;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .info-value {
+            font-size: 1.1rem;
+            color: #333;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+        }
+        
+        th {
+            background: #1a237e;
+            color: white;
+            padding: 1rem;
+            text-align: left;
+        }
+        
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .summary {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            width: 300px;
+            margin-left: auto;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+        }
+        
+        .summary-row.total {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #1a237e;
+            border-top: 2px solid #ddd;
+            padding-top: 0.8rem;
+            margin-top: 0.8rem;
+        }
+        
+        .btn-print {
+            background: #4caf50;
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+            margin-right: 1rem;
+        }
+        
+        .btn-back {
+            background: #757575;
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .logout {
+            background: #c62828;
+        }
+        
+        @media print {
+            .navbar, .btn-print, .btn-back {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h2>Police Canteen Management</h2>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/products">Products</a>
+            <a href="/stock">Stock</a>
+            <a href="/billing">Billing</a>
+            <a href="/bills">Bills</a>
+            <a href="/reports">Reports</a>
+            <a href="/logout" class="logout">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div style="margin-bottom: 1rem;">
+            <button onclick="window.print()" class="btn-print">Print Bill</button>
+            <a href="/bills" class="btn-back">Back to Bills</a>
+        </div>
+        
+        <div class="bill-container" id="billContent">
+            <div class="bill-header">
+                <h1>POLICE CANTEEN</h1>
+                <h3>Manonmaniam Sundaranar University</h3>
+                <p>Department of Computer Science and Engineering</p>
+            </div>
+            
+            <div class="bill-info">
+                <div>
+                    <div class="info-group">
+                        <span class="info-label">Bill No:</span>
+                        <span class="info-value">#{{ bill[0] }}</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Date:</span>
+                        <span class="info-value">{{ bill[3] }}</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="info-group">
+                        <span class="info-label">Customer Name:</span>
+                        <span class="info-value">{{ bill[1] }}</span>
+                    </div>
+                    <div class="info-group">
+                        <span class="info-label">Phone:</span>
+                        <span class="info-value">{{ bill[2] if bill[2] else 'N/A' }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>GST</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ item[0] }}</td>
+                        <td>{{ item[1] }}</td>
+                        <td>₹{{ "%.2f"|format(item[2]) }}</td>
+                        <td>₹{{ "%.2f"|format(item[3]) }}</td>
+                        <td>₹{{ "%.2f"|format(item[4]) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <div class="summary">
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span>₹{{ "%.2f"|format(bill[4]) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>GST Total:</span>
+                    <span>₹{{ "%.2f"|format(bill[5]) }}</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Grand Total:</span>
+                    <span>₹{{ "%.2f"|format(bill[6]) }}</span>
+                </div>
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #ddd;">
+                    <span>Payment Method: <strong>{{ bill[7]|upper }}</strong></span>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 2rem; color: #666;">
+                <p>Thank you for your purchase!</p>
+                <p style="font-size: 0.9rem;">This is a computer generated invoice</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
